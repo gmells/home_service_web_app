@@ -1,39 +1,33 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import BookingHistoryList from "@/components/BookingHistoryList";
-import { GetUserBookingHistory } from "@/app/services/GlobalApi";
-import { useSession } from "next-auth/react";
+import { GetUserBookingHistory, safeRead } from "@/app/services/GlobalApi";
+import { signIn, useSession } from "next-auth/react";
+import { isUpcoming } from "@/lib/bookingDate";
 
 const MyBooking = () => {
-  const { data } = useSession();
+  const { data, status } = useSession();
   const [bookingHistory, setBookingHistory] = useState([]);
 
   useEffect(() => {
-    if (data) {
-      const getUserBookingHistory = () => {
-        GetUserBookingHistory(data.user.email).then((resp) => {
-          console.log(resp);
-          setBookingHistory(resp.bookings);
-        });
-      };
-      getUserBookingHistory();
-    }
-  }, [data]);
+    if (status === "unauthenticated") signIn("descope");
+  }, [status]);
 
-  /**
-   * Used to Get User Booking History
-   */
-
-  const filterData = (type) => {
-    const result = bookingHistory.filter((item) =>
-      type == "booked"
-        ? new Date(item.date) >= new Date()
-        : new Date(item.date) <= new Date()
+  const loadBookings = useCallback(() => {
+    if (!data?.user?.email) return;
+    safeRead(GetUserBookingHistory(data.user.email)).then((resp) =>
+      setBookingHistory(resp.bookings ?? [])
     );
+  }, [data?.user?.email]);
 
-    return result;
-  };
+  useEffect(() => {
+    loadBookings();
+  }, [loadBookings]);
+
+  // Dates are stored as "dd-MMM-yyyy" text; today or later is upcoming.
+  const booked = bookingHistory.filter((item) => isUpcoming(item.date));
+  const completed = bookingHistory.filter((item) => !isUpcoming(item.date));
 
   return (
     <div className="my-10 mx-5 md:mx-36">
@@ -45,15 +39,13 @@ const MyBooking = () => {
         </TabsList>
         <TabsContent value="booked">
           <BookingHistoryList
-            bookingHistory={filterData("booked")}
+            bookingHistory={booked}
             type="booked"
+            onChange={loadBookings}
           />
         </TabsContent>
         <TabsContent value="completed">
-          <BookingHistoryList
-            bookingHistory={filterData("completed")}
-            type="completed"
-          />
+          <BookingHistoryList bookingHistory={completed} type="completed" />
         </TabsContent>
       </Tabs>
     </div>

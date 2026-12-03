@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Hero from "@/components/Hero";
 import CategoryList from "@/components/CategoryList";
-import { getCategory, getAllBusinessList } from "./services/GlobalApi";
+import { getCategory, getAllBusinessList, safeRead } from "./services/GlobalApi";
 import { useEffect, useState } from "react";
 import BusinessList from "@/components/BusinessList";
 
@@ -15,8 +15,8 @@ export default function Home() {
 
   useEffect(() => {
     const GetCategoryList = () => {
-      getCategory().then((resp) => {
-        setCategoryList(resp.categories);
+      safeRead(getCategory()).then((resp) => {
+        setCategoryList(resp.categories ?? []);
       });
     };
 
@@ -25,8 +25,8 @@ export default function Home() {
      */
 
     const GetAllBusinessList = () => {
-      getAllBusinessList().then((resp) => {
-        setBusinessList(resp.businessLists);
+      safeRead(getAllBusinessList()).then((resp) => {
+        setBusinessList(resp.businessLists ?? []);
       });
     };
     GetCategoryList();

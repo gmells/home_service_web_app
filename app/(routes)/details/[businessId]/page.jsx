@@ -1,5 +1,5 @@
 "use client";
-import { getBusinessById } from "@/app/services/GlobalApi";
+import { getBusinessById, safeRead } from "@/app/services/GlobalApi";
 import { signIn, useSession } from "next-auth/react";
 import React, { useEffect, useState } from "react";
 import BusinessInfo from "@/components/BusinessInfo";
@@ -8,13 +8,13 @@ import BusinessDescription from "@/components/BusinessDescription";
 
 const BusinessDetail = ({ params }) => {
   const { data, status } = useSession();
-  const [business, setBusiness] = useState([]);
+  const [business, setBusiness] = useState(null);
 
   useEffect(() => {
     if (params) {
       const GetBusinessById = () => {
-        getBusinessById(params.businessId).then((resp) => {
-          setBusiness(resp.businessList);
+        safeRead(getBusinessById(params.businessId)).then((resp) => {
+          setBusiness(resp.businessList ?? null);
         });
       };
       GetBusinessById();
@@ -22,15 +22,9 @@ const BusinessDetail = ({ params }) => {
   }, [params]);
 
   useEffect(() => {
-    const checkUserAuth = () => {
-      if (status == "loading") {
-        return <p>Loading...</p>;
-      }
-      if (status == "unauthenticated") {
-        signIn("descope");
-      }
-    };
-    checkUserAuth();
+    if (status == "unauthenticated") {
+      signIn("descope");
+    }
   }, [status]);
 
   return (

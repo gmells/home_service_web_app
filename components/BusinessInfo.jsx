@@ -8,7 +8,7 @@ const BusinessInfo = ({ business }) => {
     business?.name && (
       <div className="md:flex gap-4 items-center">
         <Image
-          src={business?.image[0]?.url}
+          src={business?.image?.[0]?.url ?? "/logo.svg"}
           alt={business.name}
           width={150}
           height={200}
@@ -40,7 +40,7 @@ const BusinessInfo = ({ business }) => {
               <User /> {business.contactPerson}
             </h2>
             <h2 className="flex gap-2 text-xl text-gray-500">
-              <Clock /> Available 8:00 AM to 10:PM
+              <Clock /> Available 10:00 AM to 7:00 PM
             </h2>
           </div>
         </div>

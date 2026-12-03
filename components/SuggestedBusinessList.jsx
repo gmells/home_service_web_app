@@ -1,5 +1,5 @@
 "use client";
-import { getBusinessByCategory } from "@/app/services/GlobalApi";
+import { getBusinessByCategory, safeRead } from "@/app/services/GlobalApi";
 import { Button } from "@/components/ui/button";
 import { NotebookPen } from "lucide-react";
 import Image from "next/image";
@@ -20,8 +20,8 @@ function SuggestedBusinessList({ business }) {
 
   useEffect(() => {
     const getBusinessList = () => {
-      getBusinessByCategory(business?.category?.name).then((resp) => {
-        setBusinessList(resp?.businessLists);
+      safeRead(getBusinessByCategory(business?.category?.name)).then((resp) => {
+        setBusinessList(resp.businessLists ?? []);
       });
     };
     if (business) {
@@ -58,7 +58,7 @@ function SuggestedBusinessList({ business }) {
            border-primary"
               >
                 <Image
-                  src={business?.image[0].url}
+                  src={business?.image?.[0]?.url ?? "/logo.svg"}
                   alt={business.name}
                   width={80}
                   height={80}
