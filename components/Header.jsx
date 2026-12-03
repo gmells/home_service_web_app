@@ -2,7 +2,7 @@
 import { Button } from "@/components/ui/button";
 import { signIn, signOut, useSession } from "next-auth/react";
 import Image from "next/image";
-import React, { use, useEffect } from "react";
+import React from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,10 +15,6 @@ import Link from "next/link";
 
 const Header = () => {
   const { data } = useSession();
-
-  useEffect(() => {
-    console.log(data);
-  }, [data]);
 
   return (
     <div className="p-5 shadow-sm flex justify-between">
@@ -47,13 +43,19 @@ const Header = () => {
         {data?.user ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Image
-                src={data?.user?.image}
-                alt="User"
-                width={40}
-                height={40}
-                className="rounded-full"
-              />
+              {data.user.image ? (
+                <Image
+                  src={data.user.image}
+                  alt="User"
+                  width={40}
+                  height={40}
+                  className="rounded-full cursor-pointer"
+                />
+              ) : (
+                <button className="w-10 h-10 rounded-full bg-primary text-white font-bold">
+                  {(data.user.name || data.user.email || "?")[0].toUpperCase()}
+                </button>
+              )}
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               <DropdownMenuLabel>My Account</DropdownMenuLabel>

@@ -1,26 +1,27 @@
 "use client";
 import BusinessList from "@/components/BusinessList";
-import { getBusinessByCategory } from "@/app/services/GlobalApi";
+import { getBusinessByCategory, safeRead } from "@/app/services/GlobalApi";
 import React, { useEffect, useState } from "react";
 
 const BusinessByCategory = ({ params }) => {
   const [businessList, setBusinessList] = useState([]);
+  // Category names with spaces arrive URL-encoded ("House%20Cleaning").
+  const category = decodeURIComponent(params?.category ?? "");
 
   useEffect(() => {
-    console.log(params);
     if (params) {
       const getBusinessList = () => {
-        getBusinessByCategory(params.category).then((resp) => {
-          setBusinessList(resp?.businessLists);
+        safeRead(getBusinessByCategory(category)).then((resp) => {
+          setBusinessList(resp.businessLists ?? []);
         });
       };
       getBusinessList();
     }
-  }, [params]);
+  }, [params, category]);
 
   return (
     <div>
-      <BusinessList title={params.category} businessList={businessList} />
+      <BusinessList title={category} businessList={businessList} />
     </div>
   );
 };

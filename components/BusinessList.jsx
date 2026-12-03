@@ -9,7 +9,7 @@ const BusinessList = ({ businessList, title }) => {
       <h2 className="font-bold text-[22px]">{title}</h2>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mt-5">
-        {businessList.length > 0
+        {businessList?.length > 0
           ? businessList.map((business, index) => (
               <Link
                 href={"/details/" + business.id}
@@ -18,7 +18,7 @@ const BusinessList = ({ businessList, title }) => {
               hover:scale-105 transition-all ease-in-out"
               >
                 <Image
-                  src={business?.image[0].url}
+                  src={business?.image?.[0]?.url ?? "/logo.svg"}
                   alt={business.name}
                   width={500}
                   height={200}
@@ -26,7 +26,7 @@ const BusinessList = ({ businessList, title }) => {
                 />
                 <div className="flex flex-col items-baseline p-3 gap-1">
                   <h2 className="p-1 bg-purple-200 text-primary rounded-full px-2 text-[12px]">
-                    {business.category.name}
+                    {business.category?.name}
                   </h2>
                   <h2 className="font-bold text-lg">{business.name}</h2>
                   <h2 className="text-primary">{business.contactPerson}</h2>

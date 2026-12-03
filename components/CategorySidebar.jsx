@@ -1,5 +1,5 @@
 "use client";
-import { getCategory } from "@/app/services/GlobalApi";
+import { getCategory, safeRead } from "@/app/services/GlobalApi";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -15,15 +15,14 @@ const CategorySidebar = () => {
   }, []);
 
   useEffect(() => {
-    params && setSelectedCategory(params.split("/")[2]);
+    params && setSelectedCategory(decodeURIComponent(params.split("/")[2] ?? ""));
   }, [params]);
 
   // Used to get all Category List
 
   const getCategoryList = () => {
-    getCategory().then((resp) => {
-      console.log(resp);
-      setCategoryList(resp.categories);
+    safeRead(getCategory()).then((resp) => {
+      setCategoryList(resp.categories ?? []);
     });
   };
 
@@ -42,7 +41,7 @@ const CategorySidebar = () => {
                "border-primary text-primary shadow-md bg-purple-50"
              }`}
           >
-            <Image src={category.icon.url} alt="icon" width={30} height={30} />
+            <Image src={category.icon?.url ?? "/logo.svg"} alt="icon" width={30} height={30} />
             <h2>{category.name}</h2>
           </Link>
         ))}
